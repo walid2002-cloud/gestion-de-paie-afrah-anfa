@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Afrah Anfa — Paie</title>
 <meta name="claude:search" content="Application de gestion de paie marocaine pour une entreprise de restauration, organisée selon le cycle de paie : saisie du mois (absences, congés, heures supplémentaires, primes, avances), contrôle des anomalies, bulletins et ordre de virement, déclarations CNSS, AMO, CIMR et IR, clôture et archives. Logiciel de paie en tableau, avec fiches salariés et paramètres légaux 2026.">
+<script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -109,6 +110,10 @@ dialog[open]{animation:pop .25s cubic-bezier(.2,.7,.2,1)}
 
 /* ---- 3D / 4D ---- */
 #view{perspective:1400px}
+#login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);padding:16px}
+#login form{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:14px;box-shadow:0 20px 50px #00000022;animation:pop3d .6s cubic-bezier(.2,.75,.2,1)}
+#login h2{margin:0}#login .lerr{color:var(--warn);font-size:14px;min-height:1em;margin:0}
+#logout{margin-inline-start:auto}
 @keyframes up{from{opacity:0;transform:translateY(26px) translateZ(-80px) rotateX(-12deg)}}
 #view.in>*{transform-origin:50% 0}
 #view.in tbody tr{animation:rowin .55s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--i,0)*35ms + .18s);transform-origin:50% 0}
@@ -387,7 +392,7 @@ function valider(o){const E=[],W=[],others=emps.filter(x=>x.id!==o.id),td=new Da
  if(o.cpDate&&o.cpDate>today)E.push('La date du solde de congés est dans le futur');
  return{E,W}}
 function nextMat(){let m=0;for(const x of emps){const n=parseInt(x.mat,10);if(n>m)m=n}return String(m+1).padStart(3,'0')}
-async function nom(id){if(!id)return'';if(names[id]!==undefined)return names[id];try{const p=usr&&await usr.profiles([id]);names[id]=(p&&p[id]&&p[id].name)||'Utilisateur'}catch{names[id]='Utilisateur'}return names[id]}
+async function nom(id){if(!id)return'';if(!usr)return id;if(names[id]!==undefined)return names[id];try{const p=usr&&await usr.profiles([id]);names[id]=(p&&p[id]&&p[id].name)||'Utilisateur'}catch{names[id]='Utilisateur'}return names[id]}
 async function fillNames(){for(const el of document.querySelectorAll('[data-who]')){const n=await nom(el.dataset.who);el.textContent=n?(el.dataset.pre||'')+n:''}}
 function editEmp(id){const e=emps.find(x=>x.id===id)||{id:uid(),zone:'urb',mode:'vir',pac:0,cimr:0};
  openDlg(id?'Modifier le salarié':'Nouveau salarié',`<div id="verr"></div>`+(e.by?`<p class="note">Dernière modification le ${esc(new Date(e.at).toLocaleString('fr-FR'))} <span data-who="${esc(e.by)}" data-pre="par "></span></p>`:'')+F.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="grid">${fs.map(f=>field(f,e)).join('')}</div></fieldset>`).join('')+`<p class="note">Indemnités exonérées : la part qui dépasse le plafond légal devient automatiquement imposable. Congés : ${P.cpMois} jour par mois de travail, plus 1,5 jour par an par tranche de 5 ans d'ancienneté.</p>`,
@@ -427,7 +432,7 @@ function showBul(id){const e=EM().find(x=>x.id===id);if(!e)return;
 const printDoc=(t,body)=>`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(t)}</title><style>body{font:12px Arial,sans-serif;color:#000;margin:20px}table{border-collapse:collapse;width:100%;margin-bottom:10px}td,th{border:1px solid #999;padding:4px 6px;text-align:left}.n{text-align:right}.tot td,.tot th{font-weight:bold;background:#eee}.bh{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.bh div{border:1px solid #999;padding:8px}.bh img{width:60px;float:right}h3{font-size:13px;margin:12px 0 4px}h2{font-size:16px}.pb{page-break-after:always}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`;
 const csv=rows=>'﻿'+rows.map(r=>r.map(v=>typeof v==='number'?String(r2(v)).replace('.',','):'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
 async function save(filename,data,mime){let d=null;try{d=window.claude&&await claude.use('downloads')}catch{}
- if(!d){toast('Téléchargement indisponible ici : ouvrez la page depuis claude.ai');return}
+ if(!d){if(window.claude){toast('Téléchargement indisponible ici');return}const u=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Fichier téléchargé');return}
  try{await d.save({filename,data:new Blob([data],{type:mime})});toast('Fichier téléchargé')}catch(e){toast('Téléchargement annulé')}}
 function dlBul(list){save((list.length>1?'bulletins':'bulletin-'+(list[0].nom||'')+'-'+(list[0].prenom||''))+'-'+ym+'.html',printDoc('Bulletins '+ym,list.map(e=>`<div class="pb">${bulletinHTML(e)}</div>`).join('')),'text/html')}
 
@@ -468,10 +473,46 @@ const now=new Date();$('#mois').value=now.getFullYear()+'-'+String(now.getMonth(
 /* ---------- Démarrage ---------- */
 render();
 const useLocal=()=>{db=null;$('#banner').textContent='Mode hors ligne : les données sont gardées seulement dans ce navigateur.';const o=lsLoad();if(o.P)live={...clone(DEF),...o.P};emps=o.emps||[];clos=o.clos||{};subMonth()};
-(async()=>{if(!window.claude){useLocal();return}
- let d=null;try{d=await claude.use('db')}catch{}
+const CFG=window.PAIE_CONFIG||{};
+function loadScript(u){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>ko(new Error('Chargement impossible : '+u));document.head.appendChild(s)})}
+function loginUI(sb,msg){return new Promise(res=>{let L=$('#login');if(!L){L=document.createElement('div');L.id='login';document.body.appendChild(L)}
+ L.innerHTML=`<form><div class="brand" style="margin:0">${$('.brand img')?`<img src="${$('.brand img').src}" alt="">`:$('.brand .mono')?'<div class="mono">'+esc($('.brand .mono').textContent)+'</div>':''}<div><h2>${esc($('h1').textContent)}</h2><p class="sub">Gestion de paie — connexion</p></div></div><label>E-mail<input type="email" name="email" autocomplete="username" required></label><label>Mot de passe<input type="password" name="pw" autocomplete="current-password" required></label><p class="lerr">${esc(msg||'')}</p><button class="btn">Se connecter</button><p class="note" style="margin:0">Accès réservé aux personnes autorisées. Mot de passe oublié : demandez au responsable de le réinitialiser.</p></form>`;
+ const f=L.querySelector('form');f.email.focus();
+ f.onsubmit=async ev=>{ev.preventDefault();const b=f.querySelector('button');b.disabled=true;b.textContent='Connexion…';
+  const{data,error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
+  if(error){f.querySelector('.lerr').textContent=/invalid/i.test(error.message)?'E-mail ou mot de passe incorrect.':'Connexion impossible : '+error.message;b.disabled=false;b.textContent='Se connecter';return}
+  res(data.session)}})}
+async function supaDb(){
+ try{await loadScript(CFG.supabaseScript||'vendor/supabase-2.120.0.js')}catch(e){$('#banner').textContent=e.message;return null}
+ const sb=supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+ let{data:{session}}=await sb.auth.getSession(),role=null,msg='';
+ for(;;){if(!session)session=await loginUI(sb,msg);
+  const r=await sb.from('membres').select('role').eq('app',ENT).eq('user_id',session.user.id).maybeSingle();
+  if(!r.error&&r.data){role=r.data.role;break}
+  msg=r.error?'Erreur : '+r.error.message:'Ce compte n\'a pas accès à cette entreprise.';await sb.auth.signOut();session=null}
+ const L=$('#login');if(L)L.remove();
+ me=session.user.email;owner=role==='owner';
+ const nav=$('#nav'),lo=document.createElement('button');lo.id='logout';lo.textContent='Déconnexion ('+me+')';lo.onclick=async()=>{await sb.auth.signOut();location.reload()};nav.appendChild(lo);
+ sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
+ const store=new Map(),subs=new Set(),parent=p=>p.split('/').slice(0,-1).join('/');
+ const loadAll=async()=>{const n=new Map();for(let i=0;;i+=1000){const{data,error}=await sb.from('docs').select('path,data').eq('app',ENT).order('path').range(i,i+999);if(error)throw error;data.forEach(r=>n.set(r.path,r.data));if(data.length<1000)break}store.clear();n.forEach((v,k)=>store.set(k,v))};
+ let q=0;const emit=()=>{if(q)return;q=1;setTimeout(()=>{q=0;for(const l of subs)try{l()}catch(e){console.error(e)}})};
+ try{await loadAll()}catch(e){err(e);return null}
+ sb.channel('docs-'+ENT).on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.eventType==='DELETE'?p.old:p.new;if(!r||r.app!==ENT)return;if(p.eventType==='DELETE')store.delete(r.path);else store.set(r.path,r.data);emit()}).subscribe();
+ addEventListener('focus',()=>loadAll().then(emit).catch(()=>{}));
+ const snap=p=>({exists:store.has(p),data:()=>clone(store.get(p))});
+ const listen=f=>{subs.add(f);setTimeout(f);return()=>subs.delete(f)};
+ const write=async(p,d)=>{const old=store.get(p);store.set(p,clone(d));emit();const{error}=await sb.from('docs').upsert({app:ENT,path:p,coll:parent(p),data:d});if(error){if(old===undefined)store.delete(p);else store.set(p,old);emit();throw error}};
+ const del=async p=>{const old=store.get(p);store.delete(p);emit();const{error}=await sb.from('docs').delete().eq('app',ENT).eq('path',p);if(error){if(old!==undefined)store.set(p,old);emit();throw error}};
+ return{doc:p=>({set:d=>write(p,d),delete:()=>del(p),onSnapshot:(cb,er)=>listen(()=>cb(snap(p)))}),
+  collection:c=>({onSnapshot:(cb,er)=>listen(()=>cb({docs:[...store.keys()].filter(k=>parent(k)===c).map(k=>({id:k.split('/').pop(),data:()=>clone(store.get(k))}))}))})}
+}
+(async()=>{let d=null;
+ if(!window.claude){if(!CFG.supabaseUrl||!CFG.supabaseAnonKey){useLocal();return}
+  d=await supaDb();if(!d){$('#view').innerHTML='';document.body.classList.add('nodb');return}}
+ else{try{d=await claude.use('db')}catch{}}
  if(!d){db=null;$('#banner').textContent='Base de données inaccessible : connectez-vous à claude.ai pour saisir et enregistrer les données. Rien n\'est enregistré pour le moment.';$('#view').innerHTML='';document.body.classList.add('nodb');return}
- try{usr=await claude.use('user');if(usr){me=await usr.id();owner=!!(await usr.isOwner())}}catch{}
+ if(window.claude)try{usr=await claude.use('user');if(usr){me=await usr.id();owner=!!(await usr.isOwner())}}catch{}
  db=d;const tm=setTimeout(()=>{$('#banner').textContent='Connexion lente à la base de données…'},10000);
  const busy=()=>{const f=document.activeElement;return f&&(f.dataset&&f.dataset.k||$('#dlg').open||f.closest&&f.closest('#pform'))};
  db.doc('config/params').onSnapshot(s=>{if(s.exists){const v=s.data();live={...clone(DEF),...clone(v)}}sync();if(!busy())render()},err);
