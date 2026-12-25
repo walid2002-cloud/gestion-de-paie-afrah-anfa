@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afrah Anfa — Paie</title>
+<meta name="claude:search" content="Application de gestion de paie marocaine pour une entreprise de restauration, organisée selon le cycle de paie : saisie du mois (absences, congés, heures supplémentaires, primes, avances), contrôle des anomalies, bulletins et ordre de virement, déclarations CNSS, AMO, CIMR et IR, clôture et archives. Logiciel de paie en tableau, avec fiches salariés et paramètres légaux 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--panel:light-dark(#fff,#13262f);--ink:light-dark(#13242e,#e8f0f2);--mute:light-dark(#566872,#9db3bc);--line:light-dark(#d9dcd0,#24404c);--sea:light-dark(#bfe3ee,#173847);--acc:#d6127e;--warn:light-dark(#a8551b,#f0a868);--ok:light-dark(#2f6b3a,#8fd19e)}
+:root{--bg:light-dark(#faf8f3,#14110b);--panel:light-dark(#fff,#1e1a12);--ink:light-dark(#221a0b,#f4ecdb);--mute:light-dark(#6e6150,#bcae92);--line:light-dark(#ebe3d2,#3a3122);--sea:light-dark(#fff,#1e1a12);--acc:light-dark(#9a6b12,#d9a63f);--warn:light-dark(#b4451f,#f08a5d)}
+body{font-family:Manrope,system-ui,sans-serif}
+header{border-bottom:3px solid #c8962e}
+
+.steps span.on,.btn{color:light-dark(#fff,#14110b)}
+h1{letter-spacing:-.01em}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+header{background:var(--sea);padding:16px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+.brand{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.brand img{width:96px;height:96px;border-radius:12px;background:#fff;object-fit:contain;flex:none}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mute);margin:0}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{background:none;border:0;border-radius:10px 10px 0 0;padding:12px 14px;font:600 15px Manrope,sans-serif;color:var(--ink);cursor:pointer;min-height:44px;white-space:nowrap;flex:none}
+nav button[aria-current=true]{background:var(--bg)}
+nav .sep{flex:1}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--warn);color:#fff;font-size:12px;margin-inline-start:4px}
+.badge:empty{display:none}
+main{padding:18px 16px 60px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select{font:16px Manrope,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:disabled{background:transparent;border-color:transparent}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.btn{font:600 15px Manrope,sans-serif;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--acc);color:#fff}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.del{background:none;color:var(--warn);border:1px solid var(--warn)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.1}
+.kpi span{color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--bg);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input{min-height:38px;padding:6px 8px;width:70px;text-align:right}
+.tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
+.who b{display:block}.who small{color:var(--mute)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:var(--sea);color:var(--ink);margin-inline-start:6px}
+.tag.w{background:var(--warn);color:#fff}
+.net{font-weight:800;color:var(--acc)}
+.note{font-size:14px;color:var(--mute);margin:10px 0}
+.banner{padding:10px 16px;font-size:14px;background:var(--warn);color:#fff}
+.banner:empty{display:none}
+.lock{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px;background:var(--panel)}
+legend{font-weight:800;padding:0 6px}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(920px,96vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;background:var(--sea);flex-wrap:wrap}
+.dh h2{margin:0;font-size:22px}
+.db{padding:18px;max-height:75vh;overflow:auto}
+.df{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+h2{font-size:26px;line-height:1.1;margin:24px 0 10px}
+h3{margin:18px 0 8px;font-size:19px}
+.empty{padding:30px;text-align:center;color:var(--mute);background:var(--panel)}
+.okbox{padding:24px;text-align:center;background:var(--panel);color:var(--ok);font-weight:600}
+#bul table{font-size:14px}
+.tot td,.tot th{font-weight:800}
+.bh{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;font-size:14px}
+.bh div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.bh img{width:70px;height:70px;object-fit:contain;float:right}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;font-size:14px}
+.steps span{padding:4px 12px;border-radius:20px;border:1px solid var(--line);color:var(--mute)}
+.steps span.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:30px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+
+.law{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:10px}
+.law div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+.law span{font-size:14px;color:var(--mute)}
+.kpi,.tbl,fieldset,.law div,.lock{box-shadow:0 1px 2px #0000000a,0 4px 14px #00000008}
+.btn{transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px #0000001f;filter:brightness(1.06)}
+.btn:active{transform:none}
+nav button{transition:background .2s}
+nav button:hover{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:color-mix(in srgb,var(--acc) 5%,transparent)}
+#view.in>*{animation:up .45s cubic-bezier(.2,.7,.2,1) both}
+#view.in>*:nth-child(2){animation-delay:.05s}#view.in>*:nth-child(3){animation-delay:.1s}#view.in>*:nth-child(4){animation-delay:.15s}#view.in>*:nth-child(n+5){animation-delay:.2s}
+html nav button[aria-current=true]{background:var(--acc);color:light-dark(#fff,#14110b)}
+html nav button{border-radius:10px;margin-bottom:10px}
+.verr{border:2px solid var(--warn);border-radius:12px;padding:10px 14px;margin-bottom:14px;background:color-mix(in srgb,var(--warn) 8%,var(--panel))}
+.verr ul{margin:4px 0 8px;padding-inline-start:20px}.verr p{margin:4px 0}
+.nodb main{opacity:.4;pointer-events:none}
+dialog[open]{animation:pop .25s cubic-bezier(.2,.7,.2,1)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}}
+.brand img{animation:fade .8s ease both}
+@keyframes fade{from{opacity:0;transform:scale(.9)}}
+
+/* ---- 3D / 4D ---- */
+#view{perspective:1400px}
+@keyframes up{from{opacity:0;transform:translateY(26px) translateZ(-80px) rotateX(-12deg)}}
+#view.in>*{transform-origin:50% 0}
+#view.in tbody tr{animation:rowin .55s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--i,0)*35ms + .18s);transform-origin:50% 0}
+@keyframes rowin{from{opacity:0;transform:perspective(900px) rotateX(-75deg)}}
+.kpi,.law>div{transform-style:preserve-3d;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s;position:relative;will-change:transform}
+.kpi b,.law>div b{transform:translateZ(28px)}
+.kpi span,.law>div span{transform:translateZ(14px)}
+.kpi b,.kpi span,.law>div b,.law>div span{display:block}
+.kpi::after,.law>div::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 18%,transparent),transparent 65%)}
+.kpi.tilt::after,.law>div.tilt::after{opacity:1}
+.kpi.tilt,.law>div.tilt{box-shadow:0 18px 40px #0000002a}
+#view.in .kpi{animation:flip .7s cubic-bezier(.2,.75,.2,1) both}
+#view.in .kpi:nth-child(2){animation-delay:.08s}#view.in .kpi:nth-child(3){animation-delay:.16s}#view.in .kpi:nth-child(4){animation-delay:.24s}
+@keyframes flip{from{opacity:0;transform:perspective(900px) rotateY(-80deg) translateZ(-40px)}}
+.brand{perspective:700px}
+.brand img,.brand .mono{animation:spin3d 1.2s cubic-bezier(.2,.75,.2,1) both,float4d 7s ease-in-out 1.2s infinite;transform-style:preserve-3d;box-shadow:0 10px 26px #00000026}
+@keyframes spin3d{from{opacity:0;transform:rotateY(-200deg) scale(.6)}}
+@keyframes float4d{0%,100%{transform:rotateY(0) rotateX(0) translateZ(0)}25%{transform:rotateY(14deg) rotateX(4deg) translateZ(10px)}50%{transform:rotateY(0) rotateX(-5deg) translateZ(18px)}75%{transform:rotateY(-14deg) rotateX(3deg) translateZ(10px)}}
+header{position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:-40%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 14%,transparent),transparent) 0 0/45% 45% no-repeat,radial-gradient(closest-side,color-mix(in srgb,var(--acc) 9%,transparent),transparent) 100% 100%/38% 38% no-repeat;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(18%,10%) rotate(25deg) scale(1.15)}}
+header>.wrap{position:relative}
+.brand h1{animation:rise .9s cubic-bezier(.2,.75,.2,1) .15s both}.brand .sub{animation:rise .9s cubic-bezier(.2,.75,.2,1) .3s both}
+@keyframes rise{from{opacity:0;transform:perspective(600px) rotateX(70deg) translateY(10px)}}
+nav{perspective:600px}
+nav button{transition:background .2s,transform .2s}
+nav button:active{transform:rotateX(18deg) scale(.97)}
+nav button[aria-current=true]{animation:tabpop .45s cubic-bezier(.2,.75,.2,1)}
+@keyframes tabpop{from{transform:perspective(500px) rotateX(-60deg)}}
+.btn:hover{transform:perspective(500px) translateZ(14px) translateY(-1px)}
+dialog[open]{animation:pop3d .45s cubic-bezier(.2,.75,.2,1)}
+@keyframes pop3d{from{opacity:0;transform:perspective(1200px) rotateX(22deg) translateY(40px) scale(.92)}}
+@media(hover:none){.kpi::after,.law>div::after{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.bh{grid-template-columns:1fr}.brand img{width:64px;height:64px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><img src="data:image/jpeg;base64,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lALm2hsOd/Df4SrUdPhvqWUTrz1LHJXYfhKsqFcXiAGAKjMg0IuNMnSVR01bS5/LLHbLPb8HU8BvvisR19dN+XsTvstf1/LOeNL6fgtlXS1ydLX0ufHSacFJW1eBU30qPVcXvlaq9vKwI0lUtPCXxLJNWSXBZqoAsJbggZnQIAgGYAgCAIAgCAccWHy/Zsob/IEjy0I/H5SM1LHunVjO5WYVsY4JbsksSACrEkA2voRYHl4WPO0z1xva95pP7FsnWnsmd+yxXvKP5b/zk+i35l+P3I5h5eo7LFe8o/lv/OOi35l+P3GYeXqOyxXvKP5b/wA46LfmX4/cZh5eo7LFe8o/lv8Azjot+Zfj9xmHl6jssV7yj+W/846LfmX4/cZh5epg08V7yj+W/wDKOi35vT9xmHl6lSKeL7eoqsucqCzHRApuKeUWvmuH3/a+Pw7uqW/9/P8A6L+qrpWxpglxhpDsyMliFzMM5ANgfVtmJ21AtbbaQVWpcPclt2JOdCl70fv/APCPjVxdkNRal+QS7kfe7O4v432trvMl+m1r6d8miq3TLOxZPRxzUwCyLcC4Dd5b2vrlsSPA2npOnUOKTn9zF11KWek6UsPjRdVdMoJCs7EsV6my2vOqm+MWlP7BzqbTcSpwi4vMyotQGxzFrqP+LNoWJ00PXUTzKNPrU5b4NttumaWxJrJjeyPaEKmU5wWUuFG+wIzEXtqR5nSa3Vqow9+W2N1+5n66HL3UauMZegzWznRFvopIuxqm2+UHbn10k/Dv6o7/AN/L/sj1VYe38/8ARdCniveUfy3/AJTZ0W/N6FGYeXqZ7LFe8o/lv/OOi35vT9xmHl6jssV7yj+W/wDOOi35l+P3GYeXqOyxXvKP5b/zjot+Zfj9xmHl6jssV7yj+W/846LfmX4/cZh5eo7LFe8o/lv/ADjot+Zfj9xmHl6nLEnFqpYGk5AvlVGBPldrXldkb0vdks/YlF1595Mm4AVcv25Qt0QEAeFye952HlNEFLHvclTxnYlSZwQBAEAQBAEAQBAEAQBAEA0amDe43Fj5f/jONZ2HBywODSkgp0wQovuS25JOpN9zIwhGEemPB2UnJ5Z3tJnDMAQDFoBzxOHV1KMLhhY6kfMSM4KSwzqbTyhQoKiqijRQAupNgBYanXadUUlhHG8nWdAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgH//2Q==" alt="Logo Traiteur Afrah Anfa"><div><h1>Afrah Anfa</h1><p class="sub">Gestion de paie — législation marocaine 2026</p></div></div>
+<nav id="nav">
+<button data-v="saisie" aria-current="true">1. Saisie du mois</button>
+<button data-v="ctrl">2. Contrôle<span class="badge" id="nb"></span></button>
+<button data-v="bul">3. Bulletins et paiement</button>
+<button data-v="decl">4. Déclarations et clôture</button>
+<button data-v="arch">Archives</button>
+<button data-v="sal">Salariés</button>
+<button data-v="param">Paramètres</button>
+</nav>
+</div></header>
+<div id="banner" class="banner"></div>
+<main class="wrap">
+<div class="bar"><label>Mois de paie<input type="month" id="mois"></label></div>
+<div id="lockbar"></div>
+<section id="view"></section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dform">
+<div class="dh"><h2 id="dtitle"></h2><button class="btn alt sm" value="x" formnovalidate>Fermer</button></div>
+<div class="db" id="dbody"></div>
+<div class="df" id="dfoot"></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const ENT='AA',LOGO='data:image/jpeg;base64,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lALm2hsOd/Df4SrUdPhvqWUTrz1LHJXYfhKsqFcXiAGAKjMg0IuNMnSVR01bS5/LLHbLPb8HU8BvvisR19dN+XsTvstf1/LOeNL6fgtlXS1ydLX0ufHSacFJW1eBU30qPVcXvlaq9vKwI0lUtPCXxLJNWSXBZqoAsJbggZnQIAgGYAgCAIAgCAccWHy/Zsob/IEjy0I/H5SM1LHunVjO5WYVsY4JbsksSACrEkA2voRYHl4WPO0z1xva95pP7FsnWnsmd+yxXvKP5b/zk+i35l+P3I5h5eo7LFe8o/lv/OOi35l+P3GYeXqOyxXvKP5b/wA46LfmX4/cZh5eo7LFe8o/lv8Azjot+Zfj9xmHl6jssV7yj+W/846LfmX4/cZh5epg08V7yj+W/wDKOi35vT9xmHl6lSKeL7eoqsucqCzHRApuKeUWvmuH3/a+Pw7uqW/9/P8A6L+qrpWxpglxhpDsyMliFzMM5ANgfVtmJ21AtbbaQVWpcPclt2JOdCl70fv/APCPjVxdkNRal+QS7kfe7O4v432trvMl+m1r6d8miq3TLOxZPRxzUwCyLcC4Dd5b2vrlsSPA2npOnUOKTn9zF11KWek6UsPjRdVdMoJCs7EsV6my2vOqm+MWlP7BzqbTcSpwi4vMyotQGxzFrqP+LNoWJ00PXUTzKNPrU5b4NttumaWxJrJjeyPaEKmU5wWUuFG+wIzEXtqR5nSa3Vqow9+W2N1+5n66HL3UauMZegzWznRFvopIuxqm2+UHbn10k/Dv6o7/AN/L/sj1VYe38/8ARdCniveUfy3/AJTZ0W/N6FGYeXqZ7LFe8o/lv/OOi35vT9xmHl6jssV7yj+W/wDOOi35l+P3GYeXqOyxXvKP5b/zjot+Zfj9xmHl6jssV7yj+W/846LfmX4/cZh5eo7LFe8o/lv/ADjot+Zfj9xmHl6nLEnFqpYGk5AvlVGBPldrXldkb0vdks/YlF1595Mm4AVcv25Qt0QEAeFye952HlNEFLHvclTxnYlSZwQBAEAQBAEAQBAEAQBAEA0amDe43Fj5f/jONZ2HBywODSkgp0wQovuS25JOpN9zIwhGEemPB2UnJ5Z3tJnDMAQDFoBzxOHV1KMLhhY6kfMSM4KSwzqbTyhQoKiqijRQAupNgBYanXadUUlhHG8nWdAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgH//2Q==';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=x=>Math.round((+x||0)*100)/100;
+const fmt=x=>(+x||0).toLocaleString('fr-MA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+const DEF={
+ smigH:17.92,hMois:191,jMois:26,
+ cnssSal:4.48,cnssPlaf:6000,amoSal:2.26,
+ cnssPat:8.98,af:6.40,tfp:1.60,amoPat:4.11,cimrPat:1.3,
+ fpBas:35,fpHaut:25,fpSeuil:78000,fpPlaf:35000,
+ famille:500,familleMax:6,
+ transUrb:500,transHors:750,panierJ:35.84,reprPct:10,
+ cpMois:1.5,
+ bareme:[[40000,0],[60000,10],[80000,20],[100000,30],[180000,34],[0,37]],
+ anc:[[2,5],[5,10],[12,15],[20,20],[25,25]],
+ ents:[{id:'AA',nom:'Afrah Anfa',adr:'',ice:'',cnss:'',rib:''}]
+};
+let me=null,owner=true,usr=null,names={},anim=1,live=clone(DEF),P=live,emps=[],lines={},clos={},db,unsubL=null,view='saisie',ym='';
+const cur=()=>clos[ym];
+
+/* ---------- Calcul (Maroc) ---------- */
+function irAnnuel(sni){let ir=0,prev=0;for(const[lim,t]of P.bareme){const top=lim||Infinity;if(sni>prev)ir+=(Math.min(sni,top)-prev)*t/100;prev=top;if(sni<=top)break}return ir}
+function anciennete(emb,m){if(!emb)return 0;const d=new Date(emb+'T00:00:00'),[y,mo]=m.split('-').map(Number),f=new Date(y,mo,0);let a=f.getFullYear()-d.getFullYear();if(f.getMonth()<d.getMonth()||(f.getMonth()==d.getMonth()&&f.getDate()<d.getDate()))a--;return Math.max(0,a)}
+function tauxAnc(ans){let t=0;for(const[a,p]of P.anc)if(ans>=a)t=p;return t}
+const mIdx=s=>{const[y,m]=s.split('-').map(Number);return y*12+m-1};
+function soldeCP(e,m){const st=e.cpDate;if(!st)return null;const d=new Date(st+'T00:00:00');const n=Math.max(0,mIdx(m)-(d.getFullYear()*12+d.getMonth())+(d.getDate()<=15?1:0));
+ const ans=anciennete(e.emb,m),acq=n*(P.cpMois+Math.floor(ans/5)*1.5/12);
+ let pris=0;for(const[k,v]of Object.entries(e.cp||{}))if(mIdx(k)>=d.getFullYear()*12+d.getMonth()&&mIdx(k)<=mIdx(m))pris+=num(v);
+ return String(Math.round((num(e.cpInit)+acq-pris)*2)/2).replace('.',',')}
+function calc(e,l,m){
+ l=l||{};const base=num(e.base),th=base/P.hMois,abs=num(l.abs),cong=num(l.cong);
+ const jt=Math.max(0,P.jMois-abs),jw=Math.max(0,jt-cong);
+ const rubs=[];const g=(lib,b,tx,v,k)=>{if(r2(v))rubs.push({lib,b,tx,m:r2(v),k})};
+ const retAbs=base/P.jMois*abs,baseEff=base-retAbs;
+ g('Salaire de base',P.hMois+' h',fmt(th),base);
+ g('Absences non payées',abs+' j',fmt(base/P.jMois),-retAbs);
+ const h25=num(l.h25),h50=num(l.h50),h100=num(l.h100);
+ g('Heures sup. 25 %',h25,fmt(th*1.25),h25*th*1.25);
+ g('Heures sup. 50 %',h50,fmt(th*1.5),h50*th*1.5);
+ g('Heures sup. 100 %',h100,fmt(th*2),h100*th*2);
+ const hs=(h25*1.25+h50*1.5+h100*2)*th;
+ const ans=anciennete(e.emb,m),ta=tauxAnc(ans),anc=(baseEff+hs)*ta/100;
+ g('Prime d\'ancienneté ('+ans+' ans)',fmt(baseEff+hs),ta+' %',anc);
+ g(e.primeLib||'Prime fixe','','',num(e.prime));
+ g(l.primeLib||'Prime du mois','','',num(l.prime));
+ let exo=0;const ind=(lib,v,cap)=>{v=num(v);if(!v)return;const e1=Math.min(v,cap),x=v-e1;exo+=e1;g(lib+' (exonérée)','','plafond '+fmt(cap),e1);if(x>0)g(lib+' — dépassement imposable','','',x)};
+ ind('Indemnité de transport',e.trans,e.zone==='hors'?P.transHors:P.transUrb);
+ ind('Prime de panier ('+jw+' j)',num(e.panier)*jw,P.panierJ*jw);
+ ind('Indemnité de représentation',e.repr,base*P.reprPct/100);
+ const brut=rubs.reduce((s,r)=>s+r.m,0),sbi=brut-exo,plaf=Math.min(sbi,P.cnssPlaf);
+ const cnss=plaf*P.cnssSal/100,amo=sbi*P.amoSal/100,cimr=sbi*num(e.cimr)/100;
+ const fp=sbi*12<=P.fpSeuil?sbi*P.fpBas/100:Math.min(sbi*P.fpHaut/100,P.fpPlaf/12);
+ const sni=Math.max(0,sbi-fp-cnss-amo-cimr),pac=Math.min(P.familleMax,num(e.pac));
+ const irB=irAnnuel(sni*12)/12,ded=Math.min(irB,pac*P.famille/12),ir=Math.max(0,irB-ded);
+ const av=num(l.avance);
+ const ret=[];const rt=(lib,b,tx,v)=>{if(r2(v))ret.push({lib,b,tx,m:r2(v)})};
+ rt('CNSS',fmt(plaf),P.cnssSal+' %',cnss);rt('AMO',fmt(sbi),P.amoSal+' %',amo);rt('CIMR',fmt(sbi),num(e.cimr)+' %',cimr);
+ rt('IR',fmt(sni),pac?pac+' pers. à charge':'',ir);rt('Avance / acompte','','',av);
+ const net=brut-ret.reduce((s,r)=>s+r.m,0);
+ const pat={cnss:plaf*P.cnssPat/100,af:sbi*P.af/100,tfp:sbi*P.tfp/100,amo:sbi*P.amoPat/100,cimr:sbi*num(e.cimr)*P.cimrPat/100};
+ const patTot=Object.values(pat).reduce((a,b)=>a+b,0);
+ return {rubs,ret,brut:r2(brut),exo:r2(exo),sbi:r2(sbi),plaf:r2(plaf),cnss:r2(cnss),amo:r2(amo),cimr:r2(cimr),fp:r2(fp),sni:r2(sni),irB:r2(irB),ded:r2(ded),ir:r2(ir),av:r2(av),net:r2(net),pat,patTot:r2(patTot),cout:r2(brut+patTot),jt,jw,cong,abs,ans,smig:P.smigH*P.hMois};
+}
+
+/* ---------- Contrôle des anomalies ---------- */
+function anomalies(e,l,c){const a=[];l=l||{};
+ if(num(e.base)&&num(e.base)<c.smig-0.01)a.push(['Salaire de base inférieur au SMIG ('+fmt(c.smig)+' DH)',1]);
+ if(!num(e.base))a.push(['Salaire de base non renseigné',1]);
+ if(!e.cnssNo)a.push(['N° d\'immatriculation CNSS manquant',1]);
+ if(!e.cin)a.push(['N° de CIN manquant',0]);
+ if(!e.emb)a.push(['Date d\'embauche manquante (ancienneté et congés non calculés)',1]);
+ if((e.mode||'vir')==='vir'&&!e.rib)a.push(['RIB manquant pour un paiement par virement',1]);
+ if(num(l.abs)+num(l.cong)>P.jMois)a.push(['Absences + congés supérieurs à '+P.jMois+' jours',1]);
+ if(c.net<=0)a.push(['Net à payer nul ou négatif',1]);
+ if(num(l.avance)>c.brut/2)a.push(['Avance supérieure à la moitié du brut',0]);
+ const s=soldeCP(e,ym);if(s!==null&&num(s)<0)a.push(['Solde de congés négatif ('+s+' j)',0]);
+ if(num(l.h25)+num(l.h50)+num(l.h100)>40)a.push(['Plus de 40 heures supplémentaires dans le mois',0]);
+ return a}
+
+/* ---------- Données ---------- */
+const LS='paie-'+ENT;
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch{return{}}}
+function lsSave(f){try{const o=lsLoad();f(o);localStorage.setItem(LS,JSON.stringify(o))}catch{}}
+function err(e){console.error(e);toast('Erreur d\'enregistrement : '+(e&&e.message||e))}
+function saveEmp(e){if(db)return db.doc('employes/'+e.id).set(e).catch(err);lsSave(o=>{o.emps=(o.emps||[]).filter(x=>x.id!==e.id).concat(e);emps=o.emps});render()}
+function delEmp(id){if(db)return db.doc('employes/'+id).delete().catch(err);lsSave(o=>{o.emps=(o.emps||[]).filter(x=>x.id!==id);emps=o.emps});render()}
+function saveLine(m,id,l){if(db)return db.doc('paie/'+m+'/lignes/'+id).set(l).catch(err);lsSave(o=>{o.lines=o.lines||{};o.lines[m]=o.lines[m]||{};o.lines[m][id]=l})}
+function saveParams(){if(db)return db.doc('config/params').set(live).then(()=>toast('Paramètres enregistrés')).catch(err);lsSave(o=>o.P=live);toast('Paramètres enregistrés')}
+function saveClos(m,c){if(db)return (c?db.doc('clotures/'+m).set(c):db.doc('clotures/'+m).delete()).catch(err);lsSave(o=>{o.clos=o.clos||{};if(c)o.clos[m]=c;else delete o.clos[m];clos=o.clos});sync();render()}
+function sync(){P=cur()?{...clone(DEF),...cur().P}:live}
+function subMonth(){
+ ym=$('#mois').value;sync();if(unsubL){unsubL();unsubL=null}
+ if(db){lines={};render();unsubL=db.collection('paie/'+ym+'/lignes').onSnapshot(s=>{const n={};s.docs.forEach(d=>{const v={...d.data()};n[v.id||d.id]=v});
+   const f=document.activeElement;if(f&&f.dataset&&f.dataset.k){const fid=f.dataset.id;for(const k in n)if(k!==fid)lines[k]=n[k];refreshRows()}else{lines=n;render()}},err)}
+ else{lines=clone((lsLoad().lines||{})[ym]||{});render()}
+}
+
+/* ---------- Rendu ---------- */
+const EM=()=>cur()?cur().emps:emps.filter(e=>e.actif!==false).sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+const LN=()=>cur()?cur().lines:lines;
+const all=()=>EM().map(e=>{const l=LN()[e.id],c=calc(e,l,ym);return{e,l,c,a:anomalies(e,l,c)}});
+const moisTxt=m=>{const[y,mo]=m.split('-');return new Date(y,mo-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
+function render(){
+ const k=cur();
+ $('#lockbar').innerHTML=k?`<div class="lock"><span><b>Paie de ${esc(moisTxt(ym))} clôturée</b> le ${esc(new Date(k.date).toLocaleDateString('fr-FR'))} — lecture seule, archivée avec les taux de l'époque.</span>${owner?'<button class="btn alt sm" id="reopen">Rouvrir le mois</button>':''}</div>`:'';
+ const ro=$('#reopen');if(ro)ro.onclick=()=>{if(ro.dataset.sure){saveClos(ym,null);toast('Mois rouvert')}else{ro.dataset.sure=1;ro.textContent='Confirmer la réouverture ?'}};
+ const rows=all();$('#nb').textContent=rows.filter(r=>r.a.some(x=>x[1])).length||'';
+ for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v===view);
+ $('#view').innerHTML=db===undefined?'<div class="tbl"><div class="empty">Chargement des données…</div></div>':({saisie:rSaisie,ctrl:rCtrl,bul:rBul,decl:rDecl,arch:rArch,sal:rSal,param:rParam})[view](rows);
+ const V=$('#view');if(anim){V.querySelectorAll('tbody tr').forEach((r,i)=>r.style.setProperty('--i',Math.min(i,20)));V.classList.remove('in');void V.offsetWidth;V.classList.add('in');countUp();anim=0}
+ ({saisie:()=>{},ctrl:()=>{},bul:bBul,decl:bDecl,arch:bArch,sal:fillNames,param:bParam})[view]();
+}
+function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(const b of document.querySelectorAll('.kpi b')){const t=b.textContent,v=num(t.replace(/\./g,'').replace(',','.')),dec=t.includes(',');if(!v)continue;const t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/700),x=v*(1-(1-p)**3);b.textContent=dec?fmt(x):Math.round(x);if(p<1)requestAnimationFrame(f);else b.textContent=t};requestAnimationFrame(f)}}
+function kpis(rows){const t=rows.reduce((a,{c})=>{a.b+=c.brut;a.n+=c.net;a.c+=c.cout;return a},{b:0,n:0,c:0});
+ return `<div class="kpis"><div class="kpi"><b>${rows.length}</b><span>Salariés payés</span></div><div class="kpi"><b>${fmt(t.b)}</b><span>Masse salariale brute (DH)</span></div><div class="kpi"><b class="net">${fmt(t.n)}</b><span>Net à payer (DH)</span></div><div class="kpi"><b>${fmt(t.c)}</b><span>Coût total employeur (DH)</span></div></div>`}
+const noEmp=()=>'<div class="tbl"><div class="empty">Aucun salarié. Commencez par l\'onglet <b>Salariés</b>.</div></div>';
+
+function rSaisie(rows){if(!rows.length)return noEmp();const ro=!!cur();
+ return kpis(rows)+`<p class="note">Saisissez pour chaque salarié les éléments variables du mois : absences non payées, jours de congé payé pris, heures supplémentaires, prime et avance. Les changements de situation (salaire, enfants, primes fixes) se font dans l'onglet Salariés. Tout est enregistré automatiquement.</p>
+ <div class="tbl scroll"><table class="stack"><thead><tr><th>Salarié</th><th class="n">Absences (j)</th><th class="n">Congés (j)</th><th class="n">HS 25 %</th><th class="n">HS 50 %</th><th class="n">HS 100 %</th><th class="n">Prime du mois</th><th class="n">Avance</th><th class="n">Brut</th><th class="n">Net à payer</th></tr></thead><tbody>${rows.map(({e,l,c,a})=>{l=l||{};const inp=k=>`<td class="n"><input inputmode="decimal" data-id="${esc(e.id)}" data-k="${k}" value="${esc(l[k]??'')}" aria-label="${k}"${ro?' disabled':''}></td>`;const s=soldeCP(e,ym);
+ return `<tr data-row="${esc(e.id)}"><td class="who"><b>${esc(e.nom)} ${esc(e.prenom)}</b><small>${esc(e.mat)}${s!==null?' · solde congés '+s+' j':''}</small>${a.some(x=>x[1])?'<span class="tag w">à vérifier</span>':''}</td>${['abs','cong','h25','h50','h100','prime','avance'].map(inp).join('')}<td class="n" data-c="brut">${fmt(c.brut)}</td><td class="n net" data-c="net">${fmt(c.net)}</td></tr>`}).join('')}</tbody></table></div>`}
+function refreshRows(){for(const tr of document.querySelectorAll('[data-row]')){const e=EM().find(x=>x.id===tr.dataset.row);if(!e)continue;const c=calc(e,LN()[e.id],ym);tr.querySelector('[data-c=brut]').textContent=fmt(c.brut);tr.querySelector('[data-c=net]').textContent=fmt(c.net)}
+ const k=$('#view .kpis');if(k)k.outerHTML=kpis(all());const rows=all();$('#nb').textContent=rows.filter(r=>r.a.some(x=>x[1])).length||''}
+
+function rCtrl(rows){if(!rows.length)return noEmp();const bad=rows.filter(r=>r.a.length);
+ return `<p class="note">Avant d'éditer les bulletins, corrigez les anomalies <b>bloquantes</b> (fiche salarié ou saisie du mois). Les <b>alertes</b> sont à vérifier mais n'empêchent pas la paie.</p>`+(bad.length?`<div class="tbl scroll"><table class="stack"><thead><tr><th>Salarié</th><th>Anomalie</th><th>Type</th><th></th></tr></thead><tbody>${bad.map(({e,a})=>a.map(([t,b])=>`<tr><td><b>${esc(e.nom)} ${esc(e.prenom)}</b></td><td>${esc(t)}</td><td>${b?'<span class="tag w">bloquant</span>':'<span class="tag">alerte</span>'}</td><td><button class="btn alt sm" data-edit="${esc(e.id)}">Ouvrir la fiche</button></td></tr>`).join('')).join('')}</tbody></table></div>`:`<div class="tbl"><div class="okbox">Aucune anomalie : la paie de ${esc(moisTxt(ym))} est prête.</div></div>`)}
+
+function rBul(rows){if(!rows.length)return noEmp();const modes={vir:'Virement',esp:'Espèces',chq:'Chèque'};
+ const vir=rows.filter(r=>(r.e.mode||'vir')==='vir'),tot=vir.reduce((s,r)=>s+r.c.net,0);
+ return `<div class="bar"><button class="btn" id="allbul">Télécharger tous les bulletins</button><button class="btn alt" id="ordre">Ordre de virement (banque)</button><button class="btn alt" id="csvVir">Virements (CSV)</button></div>
+ <h2>Bulletins de ${esc(moisTxt(ym))}</h2>
+ <div class="tbl scroll"><table class="stack"><thead><tr><th>Salarié</th><th>Paiement</th><th>RIB</th><th class="n">Net à payer</th><th></th></tr></thead><tbody>${rows.map(({e,c})=>`<tr><td><b>${esc(e.nom)} ${esc(e.prenom)}</b></td><td>${modes[e.mode||'vir']}</td><td>${esc(e.rib)||'—'}</td><td class="n net">${fmt(c.net)}</td><td><button class="btn sm" data-bul="${esc(e.id)}">Bulletin</button></td></tr>`).join('')}
+ <tr class="tot"><td>Total par virement</td><td></td><td></td><td class="n">${fmt(tot)}</td><td></td></tr></tbody></table></div>`}
+function bBul(){if(!$('#allbul'))return;const rows=all();
+ $('#allbul').onclick=()=>dlBul(rows.map(r=>r.e));
+ const vir=rows.filter(r=>(r.e.mode||'vir')==='vir'),en=P.ents[0];
+ $('#ordre').onclick=()=>save('ordre-de-virement-'+ym+'.html',printDoc('Ordre de virement',`<p>${LOGO?`<img src="${LOGO}" style="width:80px;float:right">`:''}<b>${esc(en.nom)}</b><br>${esc(en.adr)}<br>Compte à débiter : ${esc(en.rib)||'……………………'}</p><h2>Ordre de virement — salaires de ${esc(moisTxt(ym))}</h2><p>Nous vous prions de bien vouloir virer, par le débit de notre compte, les montants suivants :</p><table><tr><th>Bénéficiaire</th><th>RIB</th><th class="n">Montant (DH)</th></tr>${vir.map(({e,c})=>`<tr><td>${esc(e.nom)} ${esc(e.prenom)}</td><td>${esc(e.rib)}</td><td class="n">${fmt(c.net)}</td></tr>`).join('')}<tr class="tot"><td colspan="2">Total</td><td class="n">${fmt(vir.reduce((s,r)=>s+r.c.net,0))}</td></tr></table><p style="margin-top:40px">Fait le ${new Date().toLocaleDateString('fr-FR')} — Signature et cachet :</p>`),'text/html');
+ $('#csvVir').onclick=()=>save('virements-'+ym+'.csv',csv([['Nom','Prénom','RIB','Montant'],...vir.map(({e,c})=>[e.nom,e.prenom,e.rib,c.net])]),'text/csv');
+}
+
+function rDecl(rows){if(!rows.length)return noEmp();const S=f=>rows.reduce((a,{c})=>a+f(c),0),k=cur(),bloq=rows.filter(r=>r.a.some(x=>x[1])).length;
+ return kpis(rows)+`<div class="bar"><button class="btn alt" id="csvLivre">Livre de paie (CSV Excel)</button><button class="btn alt" id="csvCnss">État CNSS par salarié (CSV)</button>${k||!owner?'':`<button class="btn" id="clore">Clôturer et archiver ${esc(moisTxt(ym))}</button>`}</div>
+ ${!k&&bloq?`<p class="note"><b>${bloq} salarié(s) ont encore une anomalie bloquante</b> (voir l'onglet Contrôle).</p>`:''}
+ <h2>Livre de paie</h2>
+ <div class="tbl scroll"><table><thead><tr><th>Salarié</th><th class="n">Jours</th><th class="n">Brut</th><th class="n">Exonéré</th><th class="n">Brut imposable</th><th class="n">CNSS</th><th class="n">AMO</th><th class="n">CIMR</th><th class="n">Net imposable</th><th class="n">IR</th><th class="n">Avance</th><th class="n">Net à payer</th><th class="n">Charges pat.</th></tr></thead><tbody>
+ ${rows.map(({e,c})=>`<tr><td>${esc(e.nom)} ${esc(e.prenom)}</td><td class="n">${c.jt}</td>${['brut','exo','sbi','cnss','amo','cimr','sni','ir','av'].map(x=>`<td class="n">${fmt(c[x])}</td>`).join('')}<td class="n net">${fmt(c.net)}</td><td class="n">${fmt(c.patTot)}</td></tr>`).join('')}
+ <tr class="tot"><th>Total</th><th class="n">${S(c=>c.jt)}</th>${['brut','exo','sbi','cnss','amo','cimr','sni','ir','av','net','patTot'].map(x=>`<th class="n">${fmt(S(c=>c[x]))}</th>`).join('')}</tr></tbody></table></div>
+ <h2>CNSS et AMO (Damancom)</h2>
+ <div class="tbl scroll"><table><tbody>
+ <tr><td>Masse salariale réelle</td><td class="n">${fmt(S(c=>c.sbi))}</td></tr>
+ <tr><td>Masse salariale plafonnée (${fmt(P.cnssPlaf)} DH par salarié)</td><td class="n">${fmt(S(c=>c.plaf))}</td></tr>
+ <tr><td>Prestations sociales : ${P.cnssSal} % salarié + ${P.cnssPat} % patronal, sur plafonné</td><td class="n">${fmt(S(c=>c.cnss+c.pat.cnss))}</td></tr>
+ <tr><td>Allocations familiales : ${P.af} % sur réel</td><td class="n">${fmt(S(c=>c.pat.af))}</td></tr>
+ <tr><td>Taxe de formation professionnelle : ${P.tfp} % sur réel</td><td class="n">${fmt(S(c=>c.pat.tfp))}</td></tr>
+ <tr><td>AMO : ${P.amoSal} % salarié + ${P.amoPat} % patronal, sur réel</td><td class="n">${fmt(S(c=>c.amo+c.pat.amo))}</td></tr>
+ <tr class="tot"><td>Total à verser à la CNSS</td><td class="n">${fmt(S(c=>c.cnss+c.amo+c.pat.cnss+c.pat.af+c.pat.tfp+c.pat.amo))}</td></tr></tbody></table></div>
+ <h2>Impôt sur le revenu (DGI)</h2>
+ <div class="tbl scroll"><table><tbody><tr><td>Total net imposable</td><td class="n">${fmt(S(c=>c.sni))}</td></tr><tr class="tot"><td>IR retenu à la source à verser (SIMPL-IR)</td><td class="n">${fmt(S(c=>c.ir))}</td></tr></tbody></table></div>
+ ${S(c=>c.cimr)?`<h2>CIMR</h2><div class="tbl scroll"><table><tbody><tr><td>Part salariale</td><td class="n">${fmt(S(c=>c.cimr))}</td></tr><tr><td>Part patronale</td><td class="n">${fmt(S(c=>c.pat.cimr))}</td></tr><tr class="tot"><td>Total à verser à la CIMR</td><td class="n">${fmt(S(c=>c.cimr+c.pat.cimr))}</td></tr></tbody></table></div>`:''}
+ <h2>Obligations légales du mois</h2><div class="law">${LAW.map(([t,d])=>`<div><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+ <p class="note">Après les déclarations, clôturez le mois : il est archivé avec les taux en vigueur et ne peut plus être modifié par erreur.</p>`}
+const LAW=[['Bulletin de paie remis à chaque salarié','À chaque paie (Code du travail, art. 370).'],['Salaire payé au moins une fois par mois','Art. 364 ; jamais en dessous du SMIG (17,92 DH/h en 2026).'],['Déclaration et paiement CNSS / AMO','Sur Damancom, avant le 10 du mois suivant ; pénalités de retard sinon.'],['Versement de l\'IR retenu à la source','Sur SIMPL-IR, avant la fin du mois suivant.'],['Livre de paie tenu à jour','Conservé au moins 2 ans (art. 370 à 372).'],['Heures supplémentaires majorées','25 % / 50 % / 100 % selon l\'horaire et le jour (art. 201).'],['Prime d\'ancienneté','5 % après 2 ans, jusqu\'à 25 % après 25 ans (art. 350).'],['Congé payé annuel','1,5 jour par mois de travail, + 1,5 jour par 5 ans d\'ancienneté (art. 231 et 241).']];
+function bDecl(){if(!$('#csvLivre'))return;const rows=all();
+ $('#csvLivre').onclick=()=>save('livre-de-paie-'+ym+'.csv',csv([['Matricule','Nom','Prénom','Jours','Brut','Exonéré','Brut imposable','CNSS','AMO','CIMR','Frais pro','Net imposable','IR','Avance','Net à payer','Charges patronales','Coût employeur'],...rows.map(({e,c})=>[e.mat,e.nom,e.prenom,c.jt,c.brut,c.exo,c.sbi,c.cnss,c.amo,c.cimr,c.fp,c.sni,c.ir,c.av,c.net,c.patTot,c.cout])]),'text/csv');
+ $('#csvCnss').onclick=()=>save('etat-cnss-'+ym+'.csv',csv([['N° CNSS','Nom','Prénom','CIN','Jours déclarés','Salaire réel','Salaire plafonné','CNSS salarié','AMO salarié'],...rows.map(({e,c})=>[e.cnssNo,e.nom,e.prenom,e.cin,c.jt,c.sbi,c.plaf,c.cnss,c.amo])]),'text/csv');
+ const b=$('#clore');if(b)b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer la clôture ?';return}
+  const t=rows.reduce((a,{c})=>{a.brut+=c.brut;a.net+=c.net;a.cout+=c.cout;a.ir+=c.ir;a.cnss+=c.cnss+c.amo+c.pat.cnss+c.pat.af+c.pat.tfp+c.pat.amo;return a},{brut:0,net:0,cout:0,ir:0,cnss:0});
+  saveClos(ym,{ym,date:Date.now(),P:clone(live),emps:clone(EM()),lines:clone(lines),tot:t,n:rows.length});toast('Mois clôturé et archivé')}}
+
+function rArch(){const L=Object.values(clos).sort((a,b)=>b.ym.localeCompare(a.ym));
+ return `<p class="note">Chaque mois clôturé est conservé avec ses salariés, ses saisies et les taux appliqués : ses bulletins restent identiques même si la loi ou les fiches changent ensuite. Le Code du travail impose de conserver le livre de paie au moins 2 ans.</p>`+(L.length?`<div class="tbl scroll"><table class="stack"><thead><tr><th>Mois</th><th>Clôturé le</th><th class="n">Salariés</th><th class="n">Brut</th><th class="n">Net payé</th><th class="n">CNSS + AMO</th><th class="n">IR</th><th class="n">Coût employeur</th><th></th></tr></thead><tbody>${L.map(k=>`<tr><td><b>${esc(moisTxt(k.ym))}</b></td><td>${esc(new Date(k.date).toLocaleDateString('fr-FR'))}</td><td class="n">${k.n}</td><td class="n">${fmt(k.tot.brut)}</td><td class="n">${fmt(k.tot.net)}</td><td class="n">${fmt(k.tot.cnss)}</td><td class="n">${fmt(k.tot.ir)}</td><td class="n">${fmt(k.tot.cout)}</td><td><button class="btn alt sm" data-go="${esc(k.ym)}">Ouvrir</button></td></tr>`).join('')}
+ <tr class="tot"><td>Total</td><td></td><td></td>${['brut','net','cnss','ir','cout'].map(x=>`<td class="n">${fmt(L.reduce((s,k)=>s+k.tot[x],0))}</td>`).join('')}<td></td></tr></tbody></table></div>`:'<div class="tbl"><div class="empty">Aucun mois clôturé pour l\'instant. La clôture se fait à l\'étape 4.</div></div>')}
+function bArch(){for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{$('#mois').value=b.dataset.go;view='bul';anim=1;subMonth()}}
+
+function rSal(){const L=emps.slice().sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+ return `<div class="bar"><button class="btn" id="add">+ Ajouter un salarié</button></div><div class="tbl scroll">${L.length?`<table class="stack"><thead><tr><th>Matricule</th><th>Nom</th><th>N° CNSS</th><th>Embauche</th><th class="n">Salaire de base</th><th class="n">Solde congés</th><th>Dernière modification</th><th></th></tr></thead><tbody>${L.map(e=>{const s=soldeCP(e,ym);return `<tr><td>${esc(e.mat)}</td><td><b>${esc(e.nom)} ${esc(e.prenom)}</b>${e.actif===false?'<span class="tag">sorti</span>':''}</td><td>${esc(e.cnssNo)}</td><td>${esc(e.emb)}</td><td class="n">${fmt(e.base)}</td><td class="n">${s===null?'—':s+' j'}</td><td><small>${e.at?esc(new Date(e.at).toLocaleDateString('fr-FR')):'—'} <span data-who="${esc(e.by||'')}" data-pre="· "></span></small></td><td><button class="btn alt sm" data-edit="${esc(e.id)}">Modifier</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Aucun salarié enregistré.</div>'}</div>`}
+const F=[['Identité',[['mat','Matricule (vide = automatique)'],['nom','Nom *'],['prenom','Prénom *'],['cin','N° CIN * (ex. BE123456)'],['cnssNo','N° d\'immatriculation CNSS * (9 chiffres)']]],
+ ['Contrat et paiement',[['emb','Date d\'embauche *','date'],['base','Salaire de base mensuel brut (DH) *','num'],['mode','Mode de paiement','mode'],['rib','RIB (24 chiffres, obligatoire si virement)'],['actif','Statut','actif']]],
+ ['Situation familiale et retraite',[['pac','Personnes à charge (conjoint + enfants, max 6)','num'],['cimr','Taux CIMR salarié (%) — 0 si non affilié','num']]],
+ ['Primes et indemnités fixes (chaque mois)',[['primeLib','Libellé de la prime fixe'],['prime','Prime fixe imposable (DH)','num'],['trans','Indemnité de transport (DH/mois)','num'],['zone','Zone de transport','zone'],['panier','Prime de panier (DH par jour travaillé)','num'],['repr','Indemnité de représentation (DH/mois)','num']]],
+ ['Congés payés',[['cpInit','Solde de congés de départ (jours)','num'],['cpDate','Date de ce solde (ex. 1er janvier) — obligatoire pour suivre les congés','date']]]];
+function field([k,lab,t],e){const v=e[k]??'';
+ if(t==='zone')return `<label>${lab}<select name="${k}"><option value="urb">Périmètre urbain (plafond ${fmt(P.transUrb)})</option><option value="hors"${v==='hors'?' selected':''}>Hors périmètre urbain (plafond ${fmt(P.transHors)})</option></select></label>`;
+ if(t==='mode')return `<label>${lab}<select name="${k}"><option value="vir">Virement</option><option value="esp"${v==='esp'?' selected':''}>Espèces</option><option value="chq"${v==='chq'?' selected':''}>Chèque</option></select></label>`;
+ if(t==='actif')return `<label>${lab}<select name="${k}"><option value="1">En activité</option><option value="0"${v===false?' selected':''}>Sorti de l'entreprise</option></select></label>`;
+ return `<label>${lab}<input name="${k}" ${t==='date'?'type="date"':t==='num'?'inputmode="decimal"':''} value="${esc(v)}"></label>`}
+function valider(o){const E=[],W=[],others=emps.filter(x=>x.id!==o.id),td=new Date(),today=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');
+ const dup=(k,lab)=>{if(o[k]&&others.some(x=>String(x[k]||'').toUpperCase()===String(o[k]).toUpperCase()))E.push(lab+' déjà utilisé par un autre salarié')};
+ if(!o.nom)E.push('Nom obligatoire');if(!o.prenom)E.push('Prénom obligatoire');
+ if(!o.cin)E.push('N° de CIN obligatoire');else if(!/^[A-Z]{1,2}\d{1,7}$/.test(o.cin))E.push('N° de CIN invalide : 1 ou 2 lettres puis des chiffres (ex. BE123456)');
+ if(!o.cnssNo)E.push('N° CNSS obligatoire');else if(!/^\d+$/.test(o.cnssNo))E.push('N° CNSS : uniquement des chiffres');else if(o.cnssNo.length!==9)W.push('Le N° CNSS a '+o.cnssNo.length+' chiffres au lieu de 9 : vérifiez-le');
+ dup('cin','N° de CIN');dup('cnssNo','N° CNSS');dup('mat','Matricule');
+ if(!o.emb)E.push('Date d\'embauche obligatoire');else if(o.emb>today)E.push('La date d\'embauche est dans le futur');else if(o.emb<'1960-01-01')E.push('Date d\'embauche invalide');
+ if(!(o.base>0))E.push('Salaire de base obligatoire');else if(o.base<P.smigH*P.hMois-0.01)W.push('Salaire de base inférieur au SMIG ('+fmt(P.smigH*P.hMois)+' DH) : interdit pour un temps plein');
+ if(o.base>100000)W.push('Salaire de base très élevé : vérifiez le montant');
+ if(o.mode==='vir'){if(!o.rib)E.push('RIB obligatoire pour un paiement par virement');else if(!/^\d{24}$/.test(o.rib))E.push('Le RIB doit contenir exactement 24 chiffres (il en a '+o.rib.replace(/\D/g,'').length+')')}
+ else if(o.rib&&!/^\d{24}$/.test(o.rib))E.push('Le RIB doit contenir exactement 24 chiffres');
+ if(!Number.isInteger(o.pac)||o.pac<0||o.pac>6)E.push('Personnes à charge : un nombre entier de 0 à 6');
+ if(o.cimr<0||o.cimr>12)E.push('Taux CIMR invalide (entre 0 et 12 %)');
+ for(const[k,l]of[['prime','Prime fixe'],['trans','Transport'],['panier','Panier'],['repr','Représentation'],['cpInit','Solde de congés']])if(o[k]<0)E.push(l+' : montant négatif');
+ if(o.prime&&!o.primeLib)W.push('Donnez un nom à la prime fixe (il apparaît sur le bulletin)');
+ const capT=o.zone==='hors'?P.transHors:P.transUrb;if(o.trans>capT)W.push('Transport au-dessus du plafond exonéré ('+fmt(capT)+' DH) : le surplus sera imposable');
+ if(o.repr>o.base*P.reprPct/100)W.push('Représentation au-dessus de '+P.reprPct+' % du salaire : le surplus sera imposable');
+ if(o.cpInit&&!o.cpDate)E.push('Indiquez la date du solde de congés');
+ if(o.cpDate&&o.cpDate>today)E.push('La date du solde de congés est dans le futur');
+ return{E,W}}
+function nextMat(){let m=0;for(const x of emps){const n=parseInt(x.mat,10);if(n>m)m=n}return String(m+1).padStart(3,'0')}
+async function nom(id){if(!id)return'';if(names[id]!==undefined)return names[id];try{const p=usr&&await usr.profiles([id]);names[id]=(p&&p[id]&&p[id].name)||'Utilisateur'}catch{names[id]='Utilisateur'}return names[id]}
+async function fillNames(){for(const el of document.querySelectorAll('[data-who]')){const n=await nom(el.dataset.who);el.textContent=n?(el.dataset.pre||'')+n:''}}
+function editEmp(id){const e=emps.find(x=>x.id===id)||{id:uid(),zone:'urb',mode:'vir',pac:0,cimr:0};
+ openDlg(id?'Modifier le salarié':'Nouveau salarié',`<div id="verr"></div>`+(e.by?`<p class="note">Dernière modification le ${esc(new Date(e.at).toLocaleString('fr-FR'))} <span data-who="${esc(e.by)}" data-pre="par "></span></p>`:'')+F.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="grid">${fs.map(f=>field(f,e)).join('')}</div></fieldset>`).join('')+`<p class="note">Indemnités exonérées : la part qui dépasse le plafond légal devient automatiquement imposable. Congés : ${P.cpMois} jour par mois de travail, plus 1,5 jour par an par tranche de 5 ans d'ancienneté.</p>`,
+ (id?`<button type="button" class="btn del" id="del">Supprimer</button>`:'')+`<button class="btn" value="ok">Enregistrer</button>`,
+ ()=>{const fd=new FormData($('#dform')),o={...e,ent:ENT};for(const[k,v]of fd)o[k]=String(v).trim();
+  o.nom=o.nom.toUpperCase();o.prenom=o.prenom.toLowerCase().replace(/(^|[\s-])\p{L}/gu,c=>c.toUpperCase());o.cin=o.cin.replace(/\s/g,'').toUpperCase();o.cnssNo=o.cnssNo.replace(/\s/g,'');o.rib=o.rib.replace(/[\s-]/g,'');
+  ['base','pac','cimr','prime','trans','panier','repr','cpInit'].forEach(k=>o[k]=num(o[k]));o.actif=o.actif!=='0';
+  const{E,W}=valider(o),box=$('#verr'),sig=JSON.stringify(W);
+  if(E.length||(W.length&&box.dataset.ok!==sig)){box.innerHTML=`<div class="verr">${E.length?`<b>À corriger avant d'enregistrer :</b><ul>${E.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${W.length?`<b>À vérifier :</b><ul>${W.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${E.length?'':'<p>Si tout est exact, cliquez à nouveau sur « Enregistrer ».</p>'}`:''}</div>`;box.dataset.ok=E.length?'':sig;$('#dbody').scrollTop=0;return false}
+  if(!o.mat)o.mat=nextMat();o.by=me;o.at=Date.now();if(!o.createdBy){o.createdBy=me;o.createdAt=o.at}
+  saveEmp(o);toast('Salarié enregistré');return true});
+ fillNames();
+ const d=$('#del');if(d)d.onclick=()=>{if(d.dataset.sure){delEmp(id);$('#dlg').close();toast('Salarié supprimé')}else{d.dataset.sure=1;d.textContent='Confirmer la suppression ?'}}}
+let onOk=null;
+function openDlg(t,body,foot,ok){$('#dtitle').textContent=t;$('#dbody').innerHTML=body;$('#dfoot').innerHTML=foot;onOk=ok;$('#dlg').showModal()}
+$('#dform').addEventListener('submit',ev=>{const s=ev.submitter;if(s&&s.value==='ok'&&onOk){if(!$('#dform').checkValidity()){ev.preventDefault();$('#dform').reportValidity();return}if(onOk()===false)ev.preventDefault()}});
+
+/* ---------- Bulletin ---------- */
+function bulletinHTML(e){const l=LN()[e.id]||{},c=calc(e,l,ym),en=P.ents[0]||{},s=soldeCP(e,ym),modes={vir:'virement',esp:'espèces',chq:'chèque'};
+ return `<div class="bh"><div>${LOGO?`<img src="${LOGO}" alt="">`:''}<b>${esc(en.nom)}</b><br>${esc(en.adr)}<br>ICE : ${esc(en.ice)||'—'}<br>N° affiliation CNSS : ${esc(en.cnss)||'—'}</div><div><b>${esc(e.nom)} ${esc(e.prenom)}</b> (mat. ${esc(e.mat)||'—'})<br>Embauché le ${esc(e.emb)||'—'} (${c.ans} ans)<br>CIN : ${esc(e.cin)||'—'} · CNSS : ${esc(e.cnssNo)||'—'}<br>Personnes à charge : ${num(e.pac)} · Paiement : ${modes[e.mode||'vir']}</div></div>
+ <p><b>Bulletin de paie — ${esc(moisTxt(ym))}</b> · jours déclarés : ${c.jt}${c.cong?' · congés pris : '+c.cong+' j':''}${s!==null?' · solde de congés : '+s+' j':''}</p>
+ <table><thead><tr><th>Rubrique</th><th class="n">Base / Nombre</th><th class="n">Taux</th><th class="n">Gains</th><th class="n">Retenues</th></tr></thead><tbody>
+ ${c.rubs.map(r=>`<tr><td>${esc(r.lib)}</td><td class="n">${esc(r.b)}</td><td class="n">${esc(r.tx)}</td><td class="n">${r.m>=0?fmt(r.m):''}</td><td class="n">${r.m<0?fmt(-r.m):''}</td></tr>`).join('')}
+ <tr class="tot"><td>Salaire brut global</td><td></td><td></td><td class="n">${fmt(c.brut)}</td><td></td></tr>
+ <tr><td>dont indemnités exonérées</td><td></td><td></td><td class="n">${fmt(c.exo)}</td><td></td></tr>
+ <tr class="tot"><td>Salaire brut imposable</td><td></td><td></td><td class="n">${fmt(c.sbi)}</td><td></td></tr>
+ ${c.ret.map(r=>`<tr><td>${esc(r.lib)}</td><td class="n">${esc(r.b)}</td><td class="n">${esc(r.tx)}</td><td></td><td class="n">${fmt(r.m)}</td></tr>`).join('')}
+ <tr class="tot"><td>NET À PAYER</td><td></td><td></td><td class="n" colspan="2">${fmt(c.net)} DH</td></tr></tbody></table>
+ <h3>Détail du calcul de l'IR</h3><table><tbody>
+ <tr><td>Brut imposable</td><td class="n">${fmt(c.sbi)}</td></tr><tr><td>− Frais professionnels (${c.sbi*12<=P.fpSeuil?P.fpBas:P.fpHaut} %)</td><td class="n">${fmt(c.fp)}</td></tr><tr><td>− CNSS + AMO + CIMR</td><td class="n">${fmt(c.cnss+c.amo+c.cimr)}</td></tr><tr class="tot"><td>Salaire net imposable</td><td class="n">${fmt(c.sni)}</td></tr><tr><td>IR brut (barème)</td><td class="n">${fmt(c.irB)}</td></tr><tr><td>− Charges de famille</td><td class="n">${fmt(c.ded)}</td></tr><tr class="tot"><td>IR retenu</td><td class="n">${fmt(c.ir)}</td></tr></tbody></table>
+ <h3>Charges patronales</h3><table><tbody>
+ <tr><td>CNSS prestations sociales (${P.cnssPat} %, plafonné)</td><td class="n">${fmt(c.pat.cnss)}</td></tr><tr><td>Allocations familiales (${P.af} %)</td><td class="n">${fmt(c.pat.af)}</td></tr><tr><td>Taxe de formation professionnelle (${P.tfp} %)</td><td class="n">${fmt(c.pat.tfp)}</td></tr><tr><td>AMO patronale (${P.amoPat} %)</td><td class="n">${fmt(c.pat.amo)}</td></tr>${c.pat.cimr?`<tr><td>CIMR patronale</td><td class="n">${fmt(c.pat.cimr)}</td></tr>`:''}
+ <tr class="tot"><td>Coût total employeur</td><td class="n">${fmt(c.cout)}</td></tr></tbody></table>`}
+function showBul(id){const e=EM().find(x=>x.id===id);if(!e)return;
+ openDlg('Bulletin — '+(e.nom||'')+' '+(e.prenom||''),`<div id="bul">${bulletinHTML(e)}</div>`,`<button type="button" class="btn" id="dl">Télécharger pour imprimer</button>`);
+ $('#dl').onclick=()=>dlBul([e])}
+const printDoc=(t,body)=>`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(t)}</title><style>body{font:12px Arial,sans-serif;color:#000;margin:20px}table{border-collapse:collapse;width:100%;margin-bottom:10px}td,th{border:1px solid #999;padding:4px 6px;text-align:left}.n{text-align:right}.tot td,.tot th{font-weight:bold;background:#eee}.bh{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.bh div{border:1px solid #999;padding:8px}.bh img{width:60px;float:right}h3{font-size:13px;margin:12px 0 4px}h2{font-size:16px}.pb{page-break-after:always}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`;
+const csv=rows=>'﻿'+rows.map(r=>r.map(v=>typeof v==='number'?String(r2(v)).replace('.',','):'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+async function save(filename,data,mime){let d=null;try{d=window.claude&&await claude.use('downloads')}catch{}
+ if(!d){toast('Téléchargement indisponible ici : ouvrez la page depuis claude.ai');return}
+ try{await d.save({filename,data:new Blob([data],{type:mime})});toast('Fichier téléchargé')}catch(e){toast('Téléchargement annulé')}}
+function dlBul(list){save((list.length>1?'bulletins':'bulletin-'+(list[0].nom||'')+'-'+(list[0].prenom||''))+'-'+ym+'.html',printDoc('Bulletins '+ym,list.map(e=>`<div class="pb">${bulletinHTML(e)}</div>`).join('')),'text/html')}
+
+/* ---------- Paramètres ---------- */
+const PF=[['Salaire minimum',[['smigH','SMIG horaire (DH)'],['hMois','Heures par mois'],['jMois','Jours ouvrables par mois']]],
+ ['Cotisations salariales',[['cnssSal','CNSS salarié (%)'],['cnssPlaf','Plafond CNSS mensuel (DH)'],['amoSal','AMO salarié (%)']]],
+ ['Cotisations patronales',[['cnssPat','CNSS prestations sociales (%)'],['af','Allocations familiales (%)'],['tfp','Formation professionnelle (%)'],['amoPat','AMO patronale + participation (%)'],['cimrPat','CIMR patronale (× taux salarié)']]],
+ ['Impôt sur le revenu',[['fpBas','Frais pro. — taux bas (%)'],['fpSeuil','Seuil annuel taux bas (DH)'],['fpHaut','Frais pro. — taux haut (%)'],['fpPlaf','Plafond annuel frais pro. (DH)'],['famille','Déduction par personne à charge (DH/an)'],['familleMax','Personnes à charge max']]],
+ ['Indemnités exonérées et congés',[['transUrb','Transport — urbain (DH/mois)'],['transHors','Transport — hors urbain (DH/mois)'],['panierJ','Panier (DH par jour)'],['reprPct','Représentation (% du salaire de base)'],['cpMois','Congés acquis par mois (jours)']]]];
+function rParam(){const en=live.ents[0];
+ return (owner?'':`<p class="note"><b>Lecture seule :</b> seul le propriétaire de l'application peut modifier les taux et les informations de l'entreprise.</p>`)+`<p class="note">Valeurs 2026 préremplies (loi de finances 2025, SMIG au 1er janvier 2026). Faites-les valider par votre comptable, en particulier le plafond de la prime de panier, et mettez-les à jour à chaque loi de finances. Les mois déjà clôturés gardent leurs anciens taux.</p>
+ <form id="pform"><fieldset><legend>Entreprise</legend><div class="grid"><label>Raison sociale<input name="en" value="${esc(en.nom)}"></label><label>Adresse<input name="ea" value="${esc(en.adr)}"></label><label>ICE<input name="ei" value="${esc(en.ice)}"></label><label>N° affiliation CNSS<input name="ec" value="${esc(en.cnss)}"></label><label>RIB de l'entreprise (ordre de virement)<input name="er" value="${esc(en.rib)}"></label></div></fieldset>
+ ${PF.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="grid">${fs.map(([k,l])=>`<label>${l}<input name="${k}" inputmode="decimal" value="${esc(live[k])}"></label>`).join('')}</div></fieldset>`).join('')}
+ <fieldset><legend>Barème IR annuel (taux en %)</legend><div class="grid">${live.bareme.map(([lim,t],i)=>`<label>${i<live.bareme.length-1?'Jusqu\'à '+fmt(lim)+' DH':'Au-delà'}<input name="b${i}" inputmode="decimal" value="${t}"></label>`).join('')}</div></fieldset>
+ <div class="bar"><button class="btn">Enregistrer les paramètres</button><button type="button" class="btn alt" id="reset">Revenir aux valeurs 2026</button></div></form>`}
+function bParam(){if(!owner){for(const i of document.querySelectorAll('#pform input,#pform button'))i.disabled=true;return}
+ $('#pform').onsubmit=ev=>{ev.preventDefault();const fd=new FormData(ev.target);PF.forEach(([,fs])=>fs.forEach(([k])=>live[k]=num(fd.get(k))));live.bareme=live.bareme.map(([l],i)=>[l,num(fd.get('b'+i))]);live.ents=[{...live.ents[0],nom:fd.get('en'),adr:fd.get('ea'),ice:fd.get('ei'),cnss:fd.get('ec'),rib:fd.get('er')}];saveParams();sync();render()};
+ $('#reset').onclick=()=>{live={...clone(DEF),ents:live.ents};saveParams();sync();render()}}
+
+/* ---------- Événements ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+$('#nav').onclick=ev=>{const b=ev.target.closest('button');if(b){view=b.dataset.v;anim=1;render()}};
+$('#mois').onchange=()=>{anim=1;subMonth()};
+const timers={};
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.k||cur())return;const id=t.dataset.id,m=ym;const l={...(lines[id]||{}),id};l[t.dataset.k]=t.value;lines[id]=l;refreshRows();clearTimeout(timers[id]);
+ timers[id]=setTimeout(()=>{saveLine(m,id,lines[id]);if(t.dataset.k==='cong'){const e=emps.find(x=>x.id===id);if(e){const cp={...(e.cp||{})};if(num(l.cong))cp[m]=num(l.cong);else delete cp[m];if(JSON.stringify(cp)!==JSON.stringify(e.cp||{}))saveEmp({...e,cp})}}},600)});
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;if(t.id==='add')editEmp(null);else if(t.dataset.edit)editEmp(t.dataset.edit);else if(t.dataset.bul)showBul(t.dataset.bul)});
+const now=new Date();$('#mois').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');ym=$('#mois').value;
+
+
+/* ---------- 3D : inclinaison des cartes au survol ---------- */
+{const still=matchMedia('(prefers-reduced-motion: reduce)');let cur=null;
+ const reset=el=>{el.style.transform='';el.classList.remove('tilt')};
+ document.addEventListener('pointermove',ev=>{if(still.matches||ev.pointerType!=='mouse')return;const el=ev.target.closest&&ev.target.closest('.kpi,.law>div');
+  if(cur&&cur!==el){reset(cur);cur=null}if(!el)return;cur=el;const r=el.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;
+  el.style.transform=`perspective(700px) rotateX(${(0.5-y)*14}deg) rotateY(${(x-0.5)*18}deg) translateZ(10px)`;el.style.setProperty('--mx',x*100+'%');el.style.setProperty('--my',y*100+'%');el.classList.add('tilt')},{passive:true});
+ document.addEventListener('pointerleave',()=>{if(cur){reset(cur);cur=null}});}
+/* ---------- Démarrage ---------- */
+render();
+const useLocal=()=>{db=null;$('#banner').textContent='Mode hors ligne : les données sont gardées seulement dans ce navigateur.';const o=lsLoad();if(o.P)live={...clone(DEF),...o.P};emps=o.emps||[];clos=o.clos||{};subMonth()};
+(async()=>{if(!window.claude){useLocal();return}
+ let d=null;try{d=await claude.use('db')}catch{}
+ if(!d){db=null;$('#banner').textContent='Base de données inaccessible : connectez-vous à claude.ai pour saisir et enregistrer les données. Rien n\'est enregistré pour le moment.';$('#view').innerHTML='';document.body.classList.add('nodb');return}
+ try{usr=await claude.use('user');if(usr){me=await usr.id();owner=!!(await usr.isOwner())}}catch{}
+ db=d;const tm=setTimeout(()=>{$('#banner').textContent='Connexion lente à la base de données…'},10000);
+ const busy=()=>{const f=document.activeElement;return f&&(f.dataset&&f.dataset.k||$('#dlg').open||f.closest&&f.closest('#pform'))};
+ db.doc('config/params').onSnapshot(s=>{if(s.exists){const v=s.data();live={...clone(DEF),...clone(v)}}sync();if(!busy())render()},err);
+ db.collection('clotures').onSnapshot(s=>{const n={};s.docs.forEach(x=>{const v=clone(x.data());n[v.ym]=v});clos=n;sync();if(!busy())render()},err);
+ db.collection('employes').onSnapshot(s=>{clearTimeout(tm);$('#banner').textContent='';emps=s.docs.map(x=>clone(x.data()));if(!busy())render()},e=>{clearTimeout(tm);err(e)});
+ subMonth();
+})();
+}
+</script>
+</body>
+</html>
